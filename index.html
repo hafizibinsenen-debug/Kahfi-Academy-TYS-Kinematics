@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Kinematics Diagnostic — O-Level Physics</title>
+<style>
+:root{
+  --paper:#F6F4EE;
+  --paper-line:#DFDACB;
+  --ink:#1C2430;
+  --ink-soft:#4A5568;
+  --track:#0E6E6B;      /* motion-trail teal */
+  --track-soft:#DCEEEC;
+  --amber:#D98E2B;
+  --amber-soft:#FBEBD3;
+  --coral:#C6462F;
+  --coral-soft:#F7E1DC;
+  --sage:#3F8355;
+  --sage-soft:#E1EFE4;
+  --card:#FFFFFF;
+  --radius:14px;
+  --mono:'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+  --disp:'Space Grotesk', 'Arial Narrow', sans-serif;
+  --body:'Inter', -apple-system, 'Segoe UI', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    linear-gradient(var(--paper-line) 1px, transparent 1px) 0 0/100% 28px,
+    var(--paper);
+  color:var(--ink);
+  font-family:var(--body);
+  min-height:100vh;
+  padding-bottom:60px;
+}
+@font-face{font-family:'Space Grotesk';src:local('Space Grotesk');}
+h1,h2,h3{font-family:var(--disp); letter-spacing:-0.01em; margin:0 0 8px;}
+.wrap{max-width:760px;margin:0 auto;padding:24px 18px 80px;}
+.topbar{
+  position:sticky;top:0;z-index:20;background:var(--paper);
+  border-bottom:1px solid var(--paper-line);
+  padding:10px 18px;display:flex;align-items:center;gap:14px;
+}
+.topbar .brand{font-family:var(--disp);font-weight:700;font-size:15px;color:var(--track);white-space:nowrap;}
+.trace{flex:1;height:26px;position:relative;}
+.trace svg{width:100%;height:100%;display:block;}
+.card{
+  background:var(--card);
+  border:1px solid var(--paper-line);
+  border-radius:var(--radius);
+  padding:22px 22px 20px;
+  margin-bottom:16px;
+  box-shadow:0 1px 2px rgba(28,36,48,0.04);
+}
+.eyebrow{
+  font-family:var(--mono);text-transform:uppercase;font-size:11px;letter-spacing:.08em;
+  color:var(--track);margin-bottom:6px;font-weight:600;
+}
+.stem{font-size:16px;line-height:1.55;margin:6px 0 16px;}
+.source-tag{font-family:var(--mono);font-size:11px;color:var(--ink-soft);}
+button{
+  font-family:var(--body);font-size:14.5px;cursor:pointer;
+  border:none;border-radius:10px;padding:11px 18px;font-weight:600;
+  transition:transform .06s ease, opacity .15s ease;
+}
+button:active{transform:scale(.97);}
+button.primary{background:var(--track);color:#fff;}
+button.primary:hover{opacity:.9;}
+button.ghost{background:transparent;color:var(--track);border:1.5px solid var(--track);}
+button.ghost:hover{background:var(--track-soft);}
+button:disabled{opacity:.4;cursor:not-allowed;}
+.option-row{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border:1.5px solid var(--paper-line);border-radius:10px;margin-bottom:9px;
+  cursor:pointer;background:#fff;
+}
+.option-row:hover{border-color:var(--track);}
+.option-row.selected{border-color:var(--track);background:var(--track-soft);}
+.option-row.correct{border-color:var(--sage);background:var(--sage-soft);}
+.option-row.incorrect{border-color:var(--coral);background:var(--coral-soft);}
+.option-key{
+  font-family:var(--mono);font-weight:700;width:26px;height:26px;border-radius:50%;
+  background:var(--paper);display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:13px;border:1px solid var(--paper-line);
+}
+input[type=text], input[type=number]{
+  font-family:var(--mono);font-size:15px;padding:9px 11px;
+  border:1.5px solid var(--paper-line);border-radius:8px;width:140px;background:#fff;
+}
+input[type=text].wide{width:100%;}
+textarea{
+  font-family:var(--body);font-size:14.5px;padding:10px 12px;border:1.5px solid var(--paper-line);
+  border-radius:8px;width:100%;min-height:70px;resize:vertical;
+}
+input:focus,textarea:focus,button:focus{outline:2px solid var(--amber);outline-offset:1px;}
+.hint-box{
+  background:var(--amber-soft);border-left:4px solid var(--amber);
+  padding:12px 14px;border-radius:8px;margin:12px 0;font-size:14px;line-height:1.5;
+}
+.hint-box .hint-label{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:#8a5c15;font-weight:700;letter-spacing:.06em;margin-bottom:3px;}
+.step-box{background:var(--paper);border:1px solid var(--paper-line);border-radius:10px;padding:14px;margin:10px 0;}
+.step-box label{display:block;font-size:13.5px;color:var(--ink-soft);margin-bottom:6px;}
+.worked{background:var(--sage-soft);border-left:4px solid var(--sage);padding:14px;border-radius:8px;margin:12px 0;font-size:14.5px;line-height:1.6;}
+.progress-outer{height:6px;background:var(--paper-line);border-radius:3px;overflow:hidden;margin-bottom:18px;}
+.progress-inner{height:100%;background:var(--track);transition:width .3s ease;}
+.pill{display:inline-block;font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:20px;background:var(--paper);border:1px solid var(--paper-line);color:var(--ink-soft);margin-right:6px;}
+.confidence-row{display:flex;gap:8px;margin:10px 0 4px;}
+.conf-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--paper-line);background:#fff;font-family:var(--mono);font-weight:700;}
+.conf-btn.selected{background:var(--track);color:#fff;border-color:var(--track);}
+.center{text-align:center;}
+.small{font-size:12.5px;color:var(--ink-soft);}
+.hidden{display:none !important;}
+.footer-actions{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;}
+.badge-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+.module-card{
+  background:#fff;border:1.5px solid var(--paper-line);border-radius:12px;padding:16px;margin-bottom:10px;
+  display:flex;justify-content:space-between;align-items:center;cursor:pointer;
+}
+.module-card:hover{border-color:var(--track);}
+.module-card .mtitle{font-weight:700;font-size:15px;}
+.module-card .msub{font-size:12.5px;color:var(--ink-soft);margin-top:3px;}
+.mstatus{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:20px;}
+.mstatus.locked{background:var(--paper);color:var(--ink-soft);}
+.mstatus.todo{background:var(--track-soft);color:var(--track);}
+.mstatus.done{background:var(--sage-soft);color:var(--sage);}
+.mstatus.working{background:var(--amber-soft);color:#8a5c15;}
+svg text{font-family:var(--mono);}
+.graphic{background:#fff;border:1px solid var(--paper-line);border-radius:10px;padding:10px;margin:10px 0;}
+.reflect-opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1.5px solid var(--paper-line);border-radius:8px;margin-bottom:7px;cursor:pointer;}
+.reflect-opt:hover{border-color:var(--track);}
+.reflect-opt.selected{border-color:var(--coral);background:var(--coral-soft);}
+.msg{font-size:13.5px;padding:10px 12px;border-radius:8px;margin-top:10px;}
+.msg.err{background:var(--coral-soft);color:#7a2c1c;}
+.msg.ok{background:var(--sage-soft);color:#245a34;}
+a.linklike{color:var(--track);cursor:pointer;text-decoration:underline;}
+.heat-tag{font-family:var(--mono);font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+@media (max-width:520px){.grid2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">⟶ KINEMATICS LAB</div>
+  <div class="trace"><svg id="traceSvg" viewBox="0 0 300 26" preserveAspectRatio="none"></svg></div>
+  <div id="topStudent" class="small" style="white-space:nowrap;"></div>
+</div>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* =========================================================================
+   CONFIGURATION — paste your Google Apps Script Web App URL here after
+   deploying Code.gs (Deploy > New deployment > Web app > Execute as: Me,
+   Who has access: Anyone with the link). See SETUP_INSTRUCTIONS.md.
+   ========================================================================= */
+const CONFIG = {
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz4psyssPnenkr9IsL0b_32MTU9USO-SxDb6miXySXIu342TBeTDOPDKNbxQnjuq-J1/exec",
+  CLASS_CODE_REQUIRED: false // set true to require a teacher-issued class code at login
+};
+
+/* =========================================================================
+   QUESTION BANK
+   Organised by concept module (A–G), not PDF page order, per the AIED
+   design brief. Each question carries: stem, optional graphic (SVG),
+   4-stage scaffold data, and a misconception code map.
+   ========================================================================= */
+
+function svgWrap(inner, vb){
+  return `<div class="graphic"><svg viewBox="${vb}" style="width:100%;height:auto;display:block;">${inner}</svg></div>`;
+}
+
+// ---- Reusable SVG: parachutist speed-time graph (MCQ D1) ----
+const G_PARACHUTE = svgWrap(`
+  <rect x="0" y="0" width="360" height="220" fill="none"/>
+  <line x1="40" y1="10" x2="40" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <line x1="40" y1="190" x2="340" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <text x="6" y="100" transform="rotate(-90 6 100)" font-size="11">speed</text>
+  <text x="300" y="208" font-size="11">time</text>
+  <path d="M40,190 L95,60 L180,60 L200,150 L260,150 L300,190" fill="none" stroke="#0E6E6B" stroke-width="2.5"/>
+  <circle cx="95" cy="60" r="4" fill="#C6462F"/><text x="90" y="48" font-size="12" font-weight="700">A</text>
+  <circle cx="180" cy="60" r="4" fill="#C6462F"/><text x="185" y="48" font-size="12" font-weight="700">B</text>
+  <circle cx="200" cy="150" r="4" fill="#C6462F"/><text x="196" y="140" font-size="12" font-weight="700">C</text>
+  <circle cx="260" cy="150" r="4" fill="#C6462F"/><text x="265" y="140" font-size="12" font-weight="700">D</text>
+`, "0 0 360 220");
+
+// ---- SVG: two runners speed-time graph (MCQ D5) ----
+const G_RUNNERS = svgWrap(`
+  <line x1="45" y1="10" x2="45" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <line x1="45" y1="190" x2="340" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <text x="6" y="100" transform="rotate(-90 6 100)" font-size="10">speed / m/s</text>
+  <text x="300" y="208" font-size="10">time / s</text>
+  ${[0,2,4,6,8,10,12,14].map(v=>`<text x="30" y="${192-v*12}" font-size="9" text-anchor="end">${v}</text><line x1="42" y1="${192-v*12}" x2="45" y2="${192-v*12}" stroke="#1C2430"/>`).join('')}
+  ${[0,2,4,6,8].map(t=>`<text x="${45+t*35}" y="203" font-size="9" text-anchor="middle">${t}</text>`).join('')}
+  <path d="M45,190 L115,94" fill="none" stroke="#0E6E6B" stroke-width="2.5"/>
+  <text x="118" y="90" font-size="11" fill="#0E6E6B" font-weight="700">runner X</text>
+  <path d="M45,178 L325,34" fill="none" stroke="#C6462F" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <text x="250" y="55" font-size="11" fill="#C6462F" font-weight="700">runner Y</text>
+`, "0 0 360 220");
+
+// ---- SVG: distance-time P-Q-R (MCQ D8) ----
+const G_PQR = svgWrap(`
+  <line x1="40" y1="10" x2="40" y2="180" stroke="#1C2430" stroke-width="1.5"/>
+  <line x1="40" y1="180" x2="330" y2="180" stroke="#1C2430" stroke-width="1.5"/>
+  <text x="6" y="90" transform="rotate(-90 6 90)" font-size="11">distance</text>
+  <text x="300" y="198" font-size="11">time</text>
+  <path d="M40,180 L150,70 L280,70" fill="none" stroke="#0E6E6B" stroke-width="2.5"/>
+  <text x="34" y="192" font-size="12" font-weight="700">P</text>
+  <text x="148" y="60" font-size="12" font-weight="700">Q</text>
+  <text x="282" y="60" font-size="12" font-weight="700">R</text>
+`, "0 0 330 200");
+
+// ---- SVG: velocity-time PQRS (MCQ D10) ----
+const G_PQRS = svgWrap(`
+  <line x1="40" y1="10" x2="40" y2="170" stroke="#1C2430" stroke-width="1.5"/>
+  <line x1="40" y1="170" x2="340" y2="170" stroke="#1C2430" stroke-width="1.5"/>
+  <text x="6" y="90" transform="rotate(-90 6 90)" font-size="11">velocity</text>
+  <text x="310" y="188" font-size="11">time</text>
+  <path d="M40,170 L110,50 L150,170 L190,170 Q220,170 250,120 L290,80" fill="none" stroke="#0E6E6B" stroke-width="2.5"/>
+  <text x="70" y="45" font-size="12" font-weight="700">P</text>
+  <text x="112" y="40" font-size="12" font-weight="700">Q</text>
+  <text x="150" y="185" font-size="12" font-weight="700">R</text>
+  <text x="255" y="75" font-size="12" font-weight="700">S</text>
+`, "0 0 340 190");
+
+// ---- SVG: train distance-time (Paper 2 Q1, Fig.1) ----
+const TRAIN_PTS = {A:[0,3],B:[10,18],C:[15,22],D:[25,43],E:[45,83],F:[68,125]};
+function trainSVGPath(){
+  const sx = t=> 45 + t*4.05; // 0..70min -> 45..329
+  const sy = d=> 210 - d*1.5; // 0..130km -> 210..15
+  const order=['A','B','C','D','E','F'];
+  return order.map((k,i)=>{const [t,d]=TRAIN_PTS[k]; return `${i===0?'M':'L'}${sx(t)},${sy(d)}`}).join(' ');
+}
+function trainSVGLabels(){
+  const sx=t=>45+t*4.05, sy=d=>210-d*1.5;
+  return Object.entries(TRAIN_PTS).map(([k,[t,d]])=>`<circle cx="${sx(t)}" cy="${sy(d)}" r="3.5" fill="#C6462F"/><text x="${sx(t)+5}" y="${sy(d)-5}" font-size="11" font-weight="700">${k}</text>`).join('');
+}
+const G_TRAIN = svgWrap(`
+  <line x1="45" y1="10" x2="45" y2="210" stroke="#1C2430" stroke-width="1.5"/>
+  <line x1="45" y1="210" x2="335" y2="210" stroke="#1C2430" stroke-width="1.5"/>
+  <text x="6" y="110" transform="rotate(-90 6 110)" font-size="10">distance / km</text>
+  <text x="300" y="228" font-size="10">time / min</text>
+  ${[0,20,40,60,80,100,120].map(v=>`<text x="38" y="${210-v*1.5+3}" font-size="9" text-anchor="end">${v}</text>`).join('')}
+  ${[0,10,20,30,40,50,60,70].map(t=>`<text x="${45+t*4.05}" y="223" font-size="9" text-anchor="middle">${t}</text>`).join('')}
+  <path d="${trainSVGPath()}" fill="none" stroke="#0E6E6B" stroke-width="2.5"/>
+  ${trainSVGLabels()}
+`, "0 0 340 235");
+
+// ---- SVG: Fig.4 train speed-time (Paper 2 Q4) ----
+const G_FIG4 = svgWrap(`
+  <line x1="45" y1="10" x2="45" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <line x1="45" y1="190" x2="345" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <text x="6" y="100" transform="rotate(-90 6 100)" font-size="10">speed / m/s</text>
+  <text x="310" y="208" font-size="10">time / s</text>
+  ${[0,5,10,15,20,25,30].map(v=>`<text x="38" y="${190-v*6+3}" font-size="9" text-anchor="end">${v}</text>`).join('')}
+  ${[0,40,80,120,160,200,240].map(t=>`<text x="${45+t*1.15}" y="203" font-size="9" text-anchor="middle">${t}</text>`).join('')}
+  <path d="M45,190 L149,40 L219,40 L288,190" fill="none" stroke="#0E6E6B" stroke-width="2.5"/>
+`, "0 0 350 215");
+
+// ---- SVG: Fig.6 cyclist speed-time (Paper 2 Q6) ----
+const G_FIG6 = svgWrap(`
+  <line x1="45" y1="10" x2="45" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <line x1="45" y1="190" x2="345" y2="190" stroke="#1C2430" stroke-width="1.5"/>
+  <text x="6" y="100" transform="rotate(-90 6 100)" font-size="10">speed / m/s</text>
+  <text x="310" y="208" font-size="10">time / s</text>
+  ${[0,0.5,1,1.5,2,2.5,3,3.5].map(v=>`<text x="38" y="${190-v*48+3}" font-size="9" text-anchor="end">${v}</text>`).join('')}
+  ${[0,5,10,15,20,25,30].map(t=>`<text x="${45+t*9.5}" y="203" font-size="9" text-anchor="middle">${t}</text>`).join('')}
+  <path d="M45,152 L83,32 L263,32 L307,190" fill="none" stroke="#0E6E6B" stroke-width="2.5"/>
+  <text x="40" y="165" font-size="11" font-weight="700">A</text>
+  <text x="86" y="26" font-size="11" font-weight="700">B</text>
+  <text x="255" y="26" font-size="11" font-weight="700">C</text>
+  <text x="300" y="185" font-size="11" font-weight="700">D</text>
+`, "0 0 350 215");
+
+const QUESTION_BANK = [
+// ===================== MODULE A — Speed and average speed =====================
+{
+  id:"A1", module:"A", type:"mcq", source:"2017 P1 Q1",
+  stem:"A car takes 60 minutes to travel 100 km along a main road, then 30 minutes to travel 20 km along a side road. What is the average speed of the car for the whole journey?",
+  options:[{k:"A",t:"40 km/h"},{k:"B",t:"70 km/h"},{k:"C",t:"80 km/h"},{k:"D",t:"100 km/h"}],
+  correct:"C",
+  misconceptions:{A:"M3", B:"M2", D:"M1"},
+  hints:[
+    "Average speed uses the entire journey. What is the total distance travelled?",
+    "What is the total travelling time? Add both parts of the journey together.",
+    "Convert the total time from minutes to hours, then use average speed = total distance ÷ total time."
+  ],
+  steps:[
+    {label:"Total distance (km)", answer:120},
+    {label:"Total time (minutes)", answer:90},
+    {label:"Total time (hours)", answer:1.5}
+  ],
+  worked:{formula:"average speed = total distance ÷ total time", sub:"(100 + 20) km ÷ 1.5 h", ans:"80 km/h"}
+},
+{
+  id:"A2", module:"A", type:"mcq", source:"2017 P1 Q2",
+  stem:"A car moving at 40 km/h speeds up with constant acceleration for 3 minutes, reaching a final speed of 80 km/h. What is the distance travelled during this time?",
+  options:[{k:"A",t:"6.0 km"},{k:"B",t:"4.0 km"},{k:"C",t:"3.0 km"},{k:"D",t:"2.0 km"}],
+  correct:"C",
+  misconceptions:{A:"M11", B:"M1", D:"M3"},
+  hints:[
+    "With constant acceleration, distance can be found from average speed × time. What is the average of the starting and final speeds?",
+    "Convert the 3 minutes into hours so your units match km/h.",
+    "Distance = average speed × time."
+  ],
+  steps:[
+    {label:"Average speed (km/h)", answer:60},
+    {label:"Time (hours)", answer:0.05}
+  ],
+  worked:{formula:"distance = average speed × time", sub:"60 km/h × 0.05 h", ans:"3.0 km"}
+},
+{
+  id:"A3", module:"A", type:"structured", source:"2018 P2A Q3 — using Fig. 1",
+  stem:"Fig. 1 shows the distance–time graph for a train journey. The train passes, without stopping, through stations A, B, C, D, E and F.",
+  graphic:G_TRAIN,
+  parts:[
+    {id:"a", label:"Distance between stations B and E (km)", type:"numeric", answer:65, tolerance:3,
+      hints:["Read the distance value at B, then the distance value at E, from the vertical axis.","Subtract: distance at E − distance at F... no — distance at E minus distance at B."]},
+    {id:"b", label:"Between which two stations is average speed lowest? (type the two station letters, e.g. \"A and B\")", type:"text",
+      modelAnswer:"B and C — the graph is steepest between B and C is WRONG; lowest average speed = shallowest gradient, which is between B and C only if that section is flattest. Check the section with the smallest rise for the largest run.",
+      hints:["Average speed is shown by the gradient of the distance–time graph. A shallow (flat) section means low average speed.","Look for the pair of neighbouring stations where the line rises the least for the time that passes."]},
+    {id:"c", label:"Average speed from station A to station F (km/h)", type:"numeric", answer:107.6, tolerance:6,
+      hints:["Average speed for the whole journey = total distance ÷ total time, using only the start point A and end point F.","Read the distance at F and the distance at A, and the times at F and A, then convert minutes to hours."]}
+  ],
+  worked:{formula:"average speed = (distance at F − distance at A) ÷ (time at F − time at A)", sub:"(125 − 3) km ÷ (68/60) h", ans:"≈ 108 km/h"}
+},
+{
+  id:"A4", module:"A", type:"structured", source:"2017 P2B Q11(a)(i)",
+  stem:"A teacher and a student measure the time taken for sound to travel through air. The student stands 100 m from the teacher. The teacher blows a whistle; the student starts a stopwatch when she sees the arm raised and stops it when she first hears the whistle. The speed of sound in air is 330 m/s. Calculate the time taken for the sound to travel from the teacher to the student.",
+  parts:[
+    {id:"a", label:"Time taken (s)", type:"numeric", answer:0.303, tolerance:0.02,
+      hints:["This is still a speed–distance–time relationship, just with sound instead of a vehicle. Which formula links speed, distance and time?","Rearrange: time = distance ÷ speed."]}
+  ],
+  worked:{formula:"time = distance ÷ speed", sub:"100 m ÷ 330 m/s", ans:"0.303 s"}
+},
+
+// ===================== MODULE B — Acceleration =====================
+{
+  id:"B1", module:"B", type:"mcq", source:"2019 P1 Q2",
+  stem:"What is used to calculate the value of a uniform acceleration?",
+  options:[{k:"A",t:"area under a speed–time graph"},{k:"B",t:"change in speed ÷ time taken"},{k:"C",t:"change in velocity ÷ time taken"},{k:"D",t:"gradient of a distance–time graph"}],
+  correct:"C",
+  misconceptions:{A:"M5", B:"M8", D:"M5"},
+  hints:[
+    "Acceleration describes how quickly velocity — not just speed — changes.",
+    "Which of the options divides a change by a time, using the word 'velocity' rather than 'speed'?",
+    "Acceleration = change in velocity ÷ time taken."
+  ],
+  worked:{formula:"acceleration = change in velocity ÷ time taken", sub:"—", ans:"Option C"}
+},
+{
+  id:"B2", module:"B", type:"mcq", source:"2021 P1 Q2",
+  stem:"How can the acceleration of an object be determined?",
+  options:[{k:"A",t:"area of a speed–time graph"},{k:"B",t:"change in velocity"},{k:"C",t:"gradient of a speed–time graph"},{k:"D",t:"velocity multiplied by time"}],
+  correct:"C",
+  misconceptions:{A:"M5", B:"M8", D:"M11"},
+  hints:[
+    "Think about what each feature of a speed–time graph represents: the slope, and the enclosed area, mean different things.",
+    "Acceleration is a rate — it needs a 'per time' component, not just a raw change.",
+    "On a speed–time graph, acceleration is read from the gradient (slope)."
+  ],
+  worked:{formula:"acceleration = gradient of speed–time graph", sub:"—", ans:"Option C"}
+},
+{
+  id:"B3", module:"B", type:"structured", source:"2022 P2A Q9 — using Fig. 4",
+  stem:"Fig. 4 shows the variation with time of the speed of a train as it travels between two stations.",
+  graphic:G_FIG4,
+  parts:[
+    {id:"a", label:"Greatest rate of change of speed (m/s²)", type:"numeric", answer:0.28, tolerance:0.03,
+      hints:["The 'greatest rate of change of speed' is the steepest section of the graph. Which section rises or falls most sharply?","Read the change in speed and the change in time for that steepest section, then divide."]},
+    {id:"b", label:"Distance between the two stations (m)", type:"numeric", answer:4675, tolerance:250,
+      hints:["Distance travelled is the area under a speed–time graph. Split the shape into a rising triangle, a flat rectangle, and a falling triangle.","Find the area of each of the three sections separately, then add them together."]}
+  ],
+  worked:{formula:"rate of change = Δspeed ÷ Δtime;  distance = area under graph", sub:"25 m/s over ~90 s;  ½(90)(25) + (100)(25) + ½(30)(25)", ans:"≈0.28 m/s²;  ≈4675 m"}
+},
+{
+  id:"B4", module:"B", type:"structured", source:"2024 P2A Q9(a) — using Fig. 6",
+  stem:"Fig. 6 shows how the speed of a cyclist varies with time for part of a journey. The average resistive force on the cyclist and bicycle is 25 N. The mass of the cyclist and bicycle is 75 kg.",
+  graphic:G_FIG6,
+  parts:[
+    {id:"ai", label:"Acceleration of the cyclist between A and B (m/s²)", type:"numeric", answer:0.6, tolerance:0.05,
+      hints:["Read the speed at A and the speed at B, and the time between them, from the graph.","Acceleration = change in speed ÷ time taken."]},
+    {id:"aii", label:"Average force the cyclist applies between A and B (N)", type:"numeric", answer:70, tolerance:5,
+      hints:["The cyclist must overcome resistive force AND accelerate. Total (applied) force = resultant force + resistive force.","First find resultant force using F = ma, then add the 25 N resistive force."]}
+  ],
+  worked:{formula:"a = Δv/Δt;  F_resultant = ma;  F_applied = F_resultant + F_resistive", sub:"a=(3.2−0.8)/4≈0.6;  F=75×0.6=45N;  45+25", ans:"a≈0.6 m/s²;  F≈70 N"}
+},
+
+// ===================== MODULE C — Distance-time graphs =====================
+{
+  id:"C1", module:"C", type:"mcq", source:"2022 P1 Q2",
+  stem:"The motion of an object moving in a straight line is shown by a distance–time graph (P to Q rising in a straight line, Q to R flat). Which row describes the motion of the object from P to Q and from Q to R?",
+  graphic:G_PQR,
+  options:[
+    {k:"A",t:"P→Q: increasing acceleration | Q→R: not moving"},
+    {k:"B",t:"P→Q: increasing speed | Q→R: uniform speed"},
+    {k:"C",t:"P→Q: uniform acceleration | Q→R: uniform speed"},
+    {k:"D",t:"P→Q: uniform speed | Q→R: not moving"}
+  ],
+  correct:"D",
+  misconceptions:{A:"M6", B:"M6", C:"M6"},
+  hints:[
+    "This is a distance–time graph, not a speed–time graph. What does a straight sloped line mean here, versus a flat line?",
+    "A straight (constant-gradient) line on a distance–time graph means constant speed, not acceleration. A flat line means distance isn't changing at all.",
+    "P to Q: straight line = uniform speed. Q to R: flat/horizontal = the object has stopped."
+  ],
+  worked:{formula:"distance–time graph: gradient = speed", sub:"—", ans:"Option D"}
+},
+{
+  id:"C2", module:"C", type:"structured", source:"2018 P2A Q3(a)(b) — using Fig. 1",
+  stem:"Using Fig. 1 (the train journey graph), state between which two stations the train has its lowest average speed.",
+  graphic:G_TRAIN,
+  parts:[
+    {id:"a", label:"Between which two stations is the average speed lowest? (type e.g. \"D and E\")", type:"text",
+      hints:["Average speed on a distance–time graph is shown by the gradient — the steeper the line, the higher the speed.","Find the pair of consecutive stations where the line is flattest (least steep)."]}
+  ],
+  worked:{formula:"lowest average speed = shallowest gradient between two consecutive points", sub:"compare the slope B–C, C–D, D–E, E–F visually", ans:"the flattest section on your graph"}
+},
+
+// ===================== MODULE D — Speed / velocity–time graphs =====================
+{
+  id:"D1", module:"D", type:"mcq", source:"2016 P1 Q2",
+  stem:"The speed–time graph is for a parachutist leaving an aircraft and falling to earth. At which point does the parachute open?",
+  graphic:G_PARACHUTE,
+  options:[{k:"A",t:"Point A"},{k:"B",t:"Point B"},{k:"C",t:"Point C"},{k:"D",t:"Point D"}],
+  correct:"B",
+  misconceptions:{A:"M7", C:"M7", D:"M7"},
+  hints:[
+    "When a parachute opens, air resistance suddenly increases and the parachutist decelerates sharply. Which point marks the start of a sudden drop in speed?",
+    "Trace the line from left to right. Speed rises, then is roughly steady, then suddenly falls.",
+    "The parachute opens exactly where the steady speed line ends and the sharp downward slope begins — point B."
+  ],
+  worked:{formula:"a sudden change in gradient marks a sudden change in motion", sub:"—", ans:"Point B"}
+},
+{
+  id:"D2", module:"D", type:"mcq", source:"2019 P1 Q3",
+  stem:"Two runners, X and Y, are in a race. The diagram shows a speed–time graph for the two runners. Which statement is correct?",
+  graphic:G_RUNNERS,
+  options:[
+    {k:"A",t:"After 8.0 s, runner X has travelled 32 m further than runner Y."},
+    {k:"B",t:"After 8.0 s, runner Y has travelled 4.0 m further than runner X."},
+    {k:"C",t:"The runners have travelled the same distance after 4.0 s."},
+    {k:"D",t:"The runners have travelled the same distance after 7.0 s."}
+  ],
+  correct:"D",
+  misconceptions:{A:"M5", B:"M5", C:"M10"},
+  hints:[
+    "Distance travelled on a speed–time graph is the area under the line, not a value read straight off the axis.",
+    "Try estimating the area (using triangles) under each runner's line up to a few different times, and compare.",
+    "Calculate the area under each line at each candidate time and find where the two areas are equal."
+  ],
+  worked:{formula:"distance = area under a speed–time graph", sub:"compare ½×base×height for each runner", ans:"Option D — equal areas at 7.0 s"}
+},
+{
+  id:"D3", module:"D", type:"mcq", source:"2023 P1 Q2",
+  stem:"The graph shows a velocity–time graph for a car journey (rising P, peak Q, falling R, then curving up S). Which statement is correct?",
+  graphic:G_PQRS,
+  options:[
+    {k:"A",t:"The car has a constant acceleration in section S."},
+    {k:"B",t:"The car is accelerating in sections P, R and S."},
+    {k:"C",t:"The car is moving forwards in section P and backwards in section R."},
+    {k:"D",t:"The car is stationary in section Q."}
+  ],
+  correct:"B",
+  misconceptions:{A:"M5", C:"M6", D:"M7"},
+  hints:[
+    "Acceleration happens whenever velocity is changing — speeding up OR slowing down both count.",
+    "Check each section: is the line sloped (velocity changing) or flat (velocity constant)?",
+    "P is sloped (speeding up), R is sloped (slowing down), and S curves back up (speeding up again) — all three involve acceleration."
+  ],
+  worked:{formula:"acceleration occurs whenever the velocity–time graph has a non-zero gradient", sub:"—", ans:"Option B"}
+},
+{
+  id:"D4", module:"D", type:"structured", source:"2019 P2A Q2(b) — cyclist speed-time",
+  stem:"A cyclist travels at a constant speed of 8.4 m/s for 100 s, then slows at a constant rate and comes to rest in a further 20 s. Calculate the distance travelled by the cyclist while he is slowing down.",
+  parts:[
+    {id:"b", label:"Distance while slowing down (m)", type:"numeric", answer:84, tolerance:4,
+      hints:["While slowing down, the speed–time graph is a straight sloped line down to zero — this forms a triangle.","Distance = area of that triangle = ½ × base (time) × height (initial speed)."]}
+  ],
+  worked:{formula:"distance = ½ × base × height", sub:"½ × 20 s × 8.4 m/s", ans:"84 m"}
+},
+{
+  id:"D5", module:"D", type:"structured", source:"2022 P2A Q9(b) — using Fig. 4", 
+  stem:"Using Fig. 4 again: the distance between the two stations can also be checked using the total area under the graph. Re-confirm your earlier area calculation by breaking the shape into its three sections.",
+  graphic:G_FIG4,
+  parts:[
+    {id:"tri1", label:"Area of the rising (triangular) section (m)", type:"numeric", answer:1125, tolerance:100,
+      hints:["This section rises from 0 to 25 m/s over about 90 s.","Area of a triangle = ½ × base × height."]},
+    {id:"rect", label:"Area of the flat (rectangular) section (m)", type:"numeric", answer:2500, tolerance:150,
+      hints:["This section is constant at 25 m/s for about 100 s.","Area of a rectangle = base × height."]},
+    {id:"tri2", label:"Area of the falling (triangular) section (m)", type:"numeric", answer:375, tolerance:60,
+      hints:["This section falls from 25 m/s to 0 over about 30 s.","Area of a triangle = ½ × base × height."]}
+  ],
+  worked:{formula:"total distance = sum of the three areas", sub:"1125 + 2500 + 375", ans:"≈ 4000 m (compare to your Module B answer)"}
+},
+{
+  id:"D6", module:"D", type:"structured", source:"2024 P2A Q9(b) — Fig. 6",
+  stem:"Between B and C on Fig. 6, the cyclist travels at constant speed along a horizontal road. Calculate the energy in the kinetic store of the cyclist and bicycle at this constant speed.",
+  graphic:G_FIG6,
+  parts:[
+    {id:"b", label:"Kinetic energy at constant speed (J)", type:"numeric", answer:384, tolerance:30,
+      hints:["Read the constant speed value between B and C from the graph.","Kinetic energy = ½ × mass × speed²."]}
+  ],
+  worked:{formula:"KE = ½mv²", sub:"½ × 75 kg × (3.2 m/s)²", ans:"≈384 J"}
+},
+
+// ===================== MODULE E — Distance and displacement =====================
+{
+  id:"E1", module:"E", type:"mcq", source:"2023 P1 Q1",
+  stem:"A parcel delivery van leaves its overnight parking space and covers 100 km in the morning and a further 75 km in the afternoon. It then returns and is left in the same parking space overnight. What is the magnitude of the displacement of the van at the end of the journey?",
+  options:[{k:"A",t:"0 km"},{k:"B",t:"25 km"},{k:"C",t:"100 km"},{k:"D",t:"175 km"}],
+  correct:"A",
+  misconceptions:{B:"M4", C:"M4", D:"M4"},
+  hints:[
+    "Displacement depends only on the start and end positions — not on the total path travelled.",
+    "Where does the van start, and where does it end up at the end of the day?",
+    "Since the van returns to the exact same parking space, its overall displacement is zero, even though it travelled a large total distance."
+  ],
+  worked:{formula:"displacement = final position − initial position", sub:"same start and end point", ans:"0 km"}
+},
+
+// ===================== MODULE F — Free fall and circular motion =====================
+{
+  id:"F1", module:"F", type:"mcq", source:"2024 P1 Q1",
+  stem:"A ball is thrown horizontally through the air, close to the Earth's surface. Air resistance can be ignored. What is the direction of the acceleration of the ball?",
+  options:[{k:"A",t:"Along the direction of travel (forward-down along the path)"},{k:"B",t:"Diagonally down and slightly forward"},{k:"C",t:"Straight down, vertically"},{k:"D",t:"Backward, opposite to travel"}],
+  correct:"C",
+  misconceptions:{A:"M9", B:"M9", D:"M9"},
+  hints:[
+    "Ignoring air resistance, what is the only force acting on the ball while it is in the air?",
+    "Weight (gravity) acts in one fixed direction regardless of which way the ball is moving.",
+    "Acceleration is caused only by gravity here, so it always points straight down, no matter the ball's direction of travel."
+  ],
+  worked:{formula:"with air resistance ignored, the only force is weight, acting vertically downward", sub:"—", ans:"Option C"}
+},
+{
+  id:"F2", module:"F", type:"structured", source:"2023 P2A Q5 — ISS orbit",
+  stem:"The International Space Station (ISS) orbits the Earth at an average height of 4.0×10² km above the surface. The average radius of the Earth is 6.4×10³ km. The ISS completes 16 orbits in 24 hours. Assume the orbit is circular.",
+  parts:[
+    {id:"a", label:"Speed of the ISS (km/h)", type:"numeric", answer:28762, tolerance:1500,
+      hints:["First find the orbital radius: Earth's radius + orbit height above the surface.","Circumference of the circular orbit = 2πr. Then speed = total distance (16 orbits) ÷ total time (24 h)."]},
+    {id:"b", label:"Why does the ISS accelerate continuously even though it moves at constant speed? (short answer)", type:"text",
+      hints:["Acceleration is a change in velocity — and velocity is a vector.","Even at constant speed, the ISS's direction of travel is constantly changing as it goes around the circle, so its velocity is changing."]}
+  ],
+  worked:{formula:"speed = (16 × 2πr) ÷ 24 h, where r = 6.4×10³ + 4.0×10² km", sub:"16 × 2π(6800) ÷ 24", ans:"≈2.9×10⁴ km/h; direction constantly changes ⇒ velocity changes ⇒ continuous acceleration"}
+},
+
+// ===================== MODULE G — Applied and linked concepts (extension) =====================
+{
+  id:"G1", module:"G", type:"mcq", source:"2021 P1 Q3", extension:true,
+  stem:"A bucket is being lifted on a rope wound around a cylinder of diameter 200 mm. The cylinder is turned by hand using a handle 100 mm long. The weight of the bucket is 60 N. The handle is turned through 10 complete revolutions. How much work is done on the bucket?",
+  options:[{k:"A",t:"1.89 × 10² J"},{k:"B",t:"3.77 × 10² J"},{k:"C",t:"1.89 × 10⁵ J"},{k:"D",t:"3.77 × 10⁵ J"}],
+  correct:"B",
+  misconceptions:{A:"M11", C:"M12", D:"M12"},
+  hints:[
+    "This links kinematics-style circular distance to work done. Work = force × distance moved by the load (the bucket), not the handle.",
+    "The bucket rises by the same distance the rope winds off the cylinder: distance = number of revolutions × circumference of the cylinder.",
+    "Find the cylinder's circumference (π × diameter), multiply by 10 revolutions to get the distance the bucket rises, then use Work = Force × distance."
+  ],
+  worked:{formula:"work = force × distance;  distance = revolutions × π × diameter", sub:"60 N × (10 × π × 0.200 m)", ans:"≈3.77×10² J"}
+},
+{
+  id:"G2", module:"G", type:"structured", source:"2019 P2A Q5(b) — syringe", extension:true,
+  stem:"Water is in a syringe. The piston has cross-sectional area 2.0 cm² and the nozzle has cross-sectional area 0.03 cm². A force of 120 N is applied to the piston. The volume of water leaving the barrel per second equals the volume leaving the nozzle per second. Suggest why the speed of the water leaving the nozzle is greater than the speed of the water in the barrel.",
+  parts:[
+    {id:"b", label:"Your explanation (short answer)", type:"text",
+      hints:["Volume flow rate = cross-sectional area × speed, and this rate must stay the same throughout the syringe.","Since the nozzle's area is much smaller than the barrel's, and area × speed must be constant, what must happen to speed to compensate?"]}
+  ],
+  worked:{formula:"flow rate = A × v is constant along the syringe", sub:"smaller A at the nozzle ⇒ v must be larger to keep A×v constant", ans:"the water speeds up through the narrower nozzle"}
+},
+{
+  id:"G3", module:"G", type:"structured", source:"2024 P2A Q9(c)(d) — Fig. 6", extension:true,
+  stem:"At the end of the journey shown in Fig. 6, the cyclist applies the brakes and slows to a stop (section C to D). Compare the distance travelled by the cyclist from A to B with the distance travelled from C to D.",
+  graphic:G_FIG6,
+  parts:[
+    {id:"c", label:"Name two energy stores involved while braking (short answer)", type:"text",
+      hints:["Think about where the kinetic energy of the moving cyclist goes when brakes are applied.","Energy transfers from the kinetic store to a store associated with friction/heating."]},
+    {id:"d", label:"Compare distance A→B with distance C→D (short answer)", type:"text",
+      hints:["Both distances are areas under the graph — compare the shapes (base × height) of the two triangular/trapezoidal regions.","Which section covers more time and/or reaches a higher speed, and what does that mean for the enclosed area?"]}
+  ],
+  worked:{formula:"compare areas under each labelled section of the graph", sub:"—", ans:"discuss using the shape and size of each area"}
+}
+];
+
+/* Diagnostic (prerequisite) questions */
+const DIAGNOSTIC = [
+  {q:"Convert 90 minutes into hours.", options:["0.9 h","1.5 h","9.0 h","90 h"], correct:1},
+  {q:"Which formula gives speed?", options:["speed = distance × time","speed = distance ÷ time","speed = time ÷ distance","speed = mass ÷ time"], correct:1},
+  {q:"On a distance–time graph, the gradient represents:", options:["acceleration","speed","displacement","weight"], correct:1},
+  {q:"On a speed–time graph, the area under the graph represents:", options:["acceleration","distance travelled","final speed","gradient"], correct:1},
+  {q:"A runner jogs 400 m around a track and returns to the start. Their displacement is:", options:["400 m","200 m","0 m","800 m"], correct:2}
+];
+
+const MODULES = [
+  {id:"A", name:"Speed and average speed", desc:"Formula selection, unit conversion"},
+  {id:"B", name:"Acceleration", desc:"Change in velocity ÷ time"},
+  {id:"C", name:"Distance–time graphs", desc:"Gradient and stationary sections"},
+  {id:"D", name:"Speed/velocity–time graphs", desc:"Gradient and area under graph"},
+  {id:"E", name:"Distance and displacement", desc:"Total path vs. final position"},
+  {id:"F", name:"Free fall and circular motion", desc:"Acceleration from changing direction"},
+  {id:"G", name:"Applied and linked concepts", desc:"Extension — work, flow rate, energy", extension:true}
+];
+
+const REFLECT_OPTIONS = [
+  "Used only part of the journey",
+  "Averaged two values directly instead of using totals",
+  "Forgot to convert units (e.g. minutes to hours)",
+  "Used the wrong formula",
+  "Calculation / arithmetic error",
+  "Confused gradient with area under the graph",
+  "None of the above — I'm not sure what went wrong"
+];
+
+/* =========================================================================
+   STATE
+   ========================================================================= */
+let STATE = {
+  student:{name:"",cls:"",index:"",code:""},
+  diagnosticResult:null,  // {score, route}
+  route:"standard",
+  currentModule:null,
+  currentQIdx:0,
+  moduleProgress:{},      // {A:{done:[qid,...], mastery:0-100}}
+  attemptLog:[],          // pushed to backend
+  sessionId:"",
+};
+
+function uid(){return 'S'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+/* =========================================================================
+   RENDER ENGINE
+   ========================================================================= */
+const app = document.getElementById('app');
+const topStudent = document.getElementById('topStudent');
+
+function setTrace(pct){
+  const svg = document.getElementById('traceSvg');
+  const w = 300, h=26;
+  const x = Math.max(6, Math.min(294, pct*294/100+6));
+  const y = 20 - (Math.sin(pct/100*Math.PI)*14);
+  svg.innerHTML = `<path d="M6,20 Q ${x/2},${20-Math.min(14,pct/6)} ${x},${y}" fill="none" stroke="#0E6E6B" stroke-width="2"/><circle cx="${x}" cy="${y}" r="3.5" fill="#D98E2B"/>`;
+}
+
+function render(){
+  if(!STATE.student.name){ return renderLogin(); }
+  if(STATE._inDiagnostic){ return renderDiagnosticQ(); }
+  if(!STATE.diagnosticResult){ return renderDiagnosticIntro(); }
+  if(!STATE.currentModule){ return renderModuleMap(); }
+  return renderQuestionFlow();
+}
+
+/* ---------- LOGIN ---------- */
+function renderLogin(){
+  topStudent.textContent = "";
+  app.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Welcome</div>
+      <h1>Kinematics Diagnostic Lab</h1>
+      <p style="line-height:1.6;color:var(--ink-soft);font-size:14.5px;">
+        You are not expected to get everything correct immediately. Try each question first —
+        hints will help you improve your answer. This is about understanding, not just the final mark.
+      </p>
+      <div class="step-box">
+        <label>Full name</label>
+        <input type="text" id="inName" class="wide" placeholder="e.g. Nur Hafizah">
+      </div>
+      <div class="grid2">
+        <div class="step-box"><label>Class</label><input type="text" id="inClass" class="wide" placeholder="e.g. Sec 3E1"></div>
+        <div class="step-box"><label>Index number</label><input type="text" id="inIndex" class="wide" placeholder="e.g. 21"></div>
+      </div>
+      <div class="step-box">
+        <label>Class code (from your teacher)</label>
+        <input type="text" id="inCode" class="wide" placeholder="e.g. KIN2026">
+      </div>
+      <div id="loginMsg"></div>
+      <div class="footer-actions">
+        <span class="small">Your answers help your teacher understand your learning — not just grade you.</span>
+        <button class="primary" onclick="submitLogin()">Start ⟶</button>
+      </div>
+    </div>`;
+  setTrace(2);
+}
+function submitLogin(){
+  const name = document.getElementById('inName').value.trim();
+  const cls = document.getElementById('inClass').value.trim();
+  const index = document.getElementById('inIndex').value.trim();
+  const code = document.getElementById('inCode').value.trim();
+  if(!name || !cls){
+    document.getElementById('loginMsg').innerHTML = `<div class="msg err">Please enter at least your name and class.</div>`;
+    return;
+  }
+  if(CONFIG.CLASS_CODE_REQUIRED && !code){
+    document.getElementById('loginMsg').innerHTML = `<div class="msg err">Please enter the class code given by your teacher.</div>`;
+    return;
+  }
+  STATE.student = {name, cls, index, code};
+  STATE.sessionId = uid();
+  postToBackend({type:"student_login", student:STATE.student, sessionId:STATE.sessionId, timestamp:new Date().toISOString()});
+  render();
+}
+
+/* ---------- DIAGNOSTIC INTRO ---------- */
+function renderDiagnosticIntro(){
+  topStudent.textContent = STATE.student.name;
+  app.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Before we begin</div>
+      <h2>Five-minute diagnostic</h2>
+      <p style="color:var(--ink-soft);font-size:14.5px;line-height:1.6;">
+        Five short prerequisite questions. These decide how much support you'll be offered on the main
+        questions — everyone still attempts the same O-Level questions, just with different amounts of scaffolding.
+      </p>
+      <div class="footer-actions">
+        <span class="small">Takes about 5 minutes.</span>
+        <button class="primary" onclick="startDiagnostic()">Begin diagnostic ⟶</button>
+      </div>
+    </div>`;
+  setTrace(6);
+}
+function startDiagnostic(){
+  STATE._inDiagnostic = true;
+  STATE._diagIdx = 0;
+  STATE._diagScore = 0;
+  render();
+}
+function renderDiagnosticQ(){
+  const i = STATE._diagIdx;
+  if(i >= DIAGNOSTIC.length){
+    let route = "standard";
+    if(STATE._diagScore <= 1) route = "foundation";
+    else if(STATE._diagScore <= 3) route = "guided";
+    STATE.diagnosticResult = {score:STATE._diagScore, route};
+    STATE.route = route;
+    STATE._inDiagnostic = false;
+    postToBackend({type:"diagnostic_result", student:STATE.student, sessionId:STATE.sessionId, score:STATE._diagScore, route, timestamp:new Date().toISOString()});
+    return render();
+  }
+  const d = DIAGNOSTIC[i];
+  app.innerHTML = `
+    <div class="progress-outer"><div class="progress-inner" style="width:${(i/DIAGNOSTIC.length*100)}%"></div></div>
+    <div class="card">
+      <div class="eyebrow">Diagnostic ${i+1} of ${DIAGNOSTIC.length}</div>
+      <div class="stem">${d.q}</div>
+      <div id="diagOpts">
+        ${d.options.map((o,idx)=>`<div class="option-row" data-i="${idx}" onclick="selectDiagOpt(${idx})">
+          <div class="option-key">${String.fromCharCode(65+idx)}</div><div>${o}</div></div>`).join('')}
+      </div>
+    </div>`;
+  setTrace(6 + (i/DIAGNOSTIC.length)*10);
+}
+function selectDiagOpt(idx){
+  const d = DIAGNOSTIC[STATE._diagIdx];
+  const correct = idx === d.correct;
+  if(correct) STATE._diagScore++;
+  document.querySelectorAll('#diagOpts .option-row').forEach((el,i)=>{
+    if(i===d.correct) el.classList.add('correct');
+    if(i===idx && !correct) el.classList.add('incorrect');
+  });
+  setTimeout(()=>{ STATE._diagIdx++; render(); }, 550);
+}
+
+/* ---------- MODULE MAP ---------- */
+function moduleQuestions(mid){ return QUESTION_BANK.filter(q=>q.module===mid); }
+function moduleMastery(mid){
+  const prog = STATE.moduleProgress[mid];
+  const qs = moduleQuestions(mid);
+  if(!prog || qs.length===0) return 0;
+  return Math.round((prog.points / (qs.length*4)) * 100);
+}
+function renderModuleMap(){
+  topStudent.textContent = `${STATE.student.name} · route: ${STATE.route}`;
+  const routeMsg = {
+    standard:"You'll attempt questions independently first, with hints available if needed.",
+    guided:"You'll get slightly earlier access to conceptual hints to help build confidence.",
+    foundation:"You'll move through procedural steps a little more slowly, with extra support at each stage."
+  }[STATE.route];
+  app.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Your route: ${STATE.route}</div>
+      <p style="font-size:14px;color:var(--ink-soft);">${routeMsg}</p>
+    </div>
+    <h2 style="margin:18px 0 10px;">Choose a module</h2>
+    ${MODULES.map(m=>{
+      const qs = moduleQuestions(m.id);
+      const prog = STATE.moduleProgress[m.id];
+      const mastery = moduleMastery(m.id);
+      let status = 'todo', label='Start';
+      if(prog && prog.doneCount===qs.length){ status='done'; label=`${mastery}% mastery`; }
+      else if(prog && prog.doneCount>0){ status='working'; label=`${prog.doneCount}/${qs.length}`; }
+      else { label = `${qs.length} question${qs.length>1?'s':''}`; }
+      return `<div class="module-card" onclick="enterModule('${m.id}')">
+        <div><div class="mtitle">${m.id}. ${m.name}</div><div class="msub">${m.desc}${m.extension?' · extension':''}</div></div>
+        <div class="mstatus ${status}">${label}</div>
+      </div>`;
+    }).join('')}
+    <div class="card center" style="margin-top:18px;">
+      <button class="ghost" onclick="showSummary()">View my progress summary</button>
+    </div>`;
+  setTrace(20);
+}
+function enterModule(mid){
+  STATE.currentModule = mid;
+  STATE.currentQIdx = 0;
+  if(!STATE.moduleProgress[mid]) STATE.moduleProgress[mid] = {done:[], points:0, doneCount:0};
+  render();
+}
+function showSummary(){
+  const totalQ = QUESTION_BANK.length;
+  const totalDone = Object.values(STATE.moduleProgress).reduce((s,p)=>s+p.doneCount,0);
+  const totalPts = Object.values(STATE.moduleProgress).reduce((s,p)=>s+p.points,0);
+  app.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">Progress</div>
+      <h2>${STATE.student.name}'s summary</h2>
+      <p>Questions completed: <b>${totalDone} / ${totalQ}</b></p>
+      <div class="badge-row">
+        ${MODULES.map(m=>{
+          const mastery = moduleMastery(m.id);
+          const cls = mastery>=80?'sage':mastery>=60?'amber':'coral';
+          return `<span class="heat-tag" style="background:var(--${cls}-soft);color:var(--${cls})">${m.id}: ${mastery||0}%</span>`;
+        }).join('')}
+      </div>
+      <div class="footer-actions">
+        <button class="ghost" onclick="STATE.currentModule=null;render()">Back to modules</button>
+      </div>
+    </div>`;
+}
+
+/* ---------- QUESTION FLOW (4-stage scaffold) ---------- */
+function renderQuestionFlow(){
+  const qs = moduleQuestions(STATE.currentModule);
+  if(STATE.currentQIdx >= qs.length){
+    STATE.currentModule = null;
+    return render();
+  }
+  const q = qs[STATE.currentQIdx];
+  STATE._q = {
+    qid:q.id, attemptStartTime:Date.now(), stage:1, attemptsCount:0,
+    firstAnswer:null, finalAnswer:null, confidence:null, hintLevel:0, changedAnswer:false,
+    misconceptionCode:null, partsState:{}
+  };
+  renderStage1(q, qs.length);
+}
+
+function progHeader(q, qs){
+  const idx = STATE.currentQIdx;
+  return `
+  <div class="progress-outer"><div class="progress-inner" style="width:${(idx/qs.length*100)}%"></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+    <span class="pill">Module ${q.module} · ${idx+1}/${qs.length}</span>
+    <span class="source-tag">${q.source||''}</span>
+  </div>`;
+}
+
+function confidenceRow(){
+  return `<div class="step-box">
+    <label>How confident are you in this answer? (1 = guessing, 5 = certain)</label>
+    <div class="confidence-row">${[1,2,3,4,5].map(n=>`<div class="conf-btn" data-c="${n}" onclick="setConfidence(${n})">${n}</div>`).join('')}</div>
+  </div>`;
+}
+function setConfidence(n){
+  STATE._q.confidence = n;
+  document.querySelectorAll('.conf-btn').forEach(el=>el.classList.toggle('selected', +el.dataset.c===n));
+}
+
+/* STAGE 1: independent attempt */
+function renderStage1(q, total){
+  const qs = moduleQuestions(STATE.currentModule);
+  let body = '';
+  if(q.type==='mcq'){
+    body = `<div id="mcqOpts">${q.options.map(o=>`<div class="option-row" data-k="${o.k}" onclick="selectMcq('${o.k}')">
+      <div class="option-key">${o.k}</div><div>${o.t}</div></div>`).join('')}</div>`;
+  } else {
+    body = q.parts.map(p=>{
+      if(p.type==='numeric'){
+        return `<div class="step-box" data-part="${p.id}"><label>${p.label}</label><input type="number" step="any" id="ans_${p.id}"></div>`;
+      } else {
+        return `<div class="step-box" data-part="${p.id}"><label>${p.label}</label><textarea id="ans_${p.id}" placeholder="Type your answer..."></textarea></div>`;
+      }
+    }).join('');
+  }
+  app.innerHTML = `
+    ${progHeader(q, qs)}
+    <div class="card">
+      <div class="eyebrow">Stage 1 · Independent attempt</div>
+      <div class="stem">${q.stem}</div>
+      ${q.graphic||''}
+      ${body}
+      ${confidenceRow()}
+      <div id="s1msg"></div>
+      <div class="footer-actions">
+        <span class="small">Try your best before checking — hints are available after this.</span>
+        <button class="primary" onclick="submitStage1(${JSON.stringify(q.id)})">Check my answer ⟶</button>
+      </div>
+    </div>`;
+  setTrace(20 + (STATE.currentQIdx/total)*70);
+}
+function selectMcq(k){
+  document.querySelectorAll('#mcqOpts .option-row').forEach(el=>el.classList.toggle('selected', el.dataset.k===k));
+  STATE._q._mcqSelected = k;
+}
+function collectStage1(q){
+  if(q.type==='mcq') return {mcq:STATE._q._mcqSelected};
+  const out = {};
+  q.parts.forEach(p=>{ out[p.id] = document.getElementById('ans_'+p.id).value; });
+  return out;
+}
+function gradeMcq(q, sel){ return sel === q.correct; }
+function gradeNumeric(part, val){
+  const n = parseFloat(val);
+  if(isNaN(n)) return false;
+  return Math.abs(n - part.answer) <= part.tolerance;
+}
+function submitStage1(qid){
+  const q = QUESTION_BANK.find(x=>x.id===qid);
+  if(!STATE._q.confidence){
+    document.getElementById('s1msg').innerHTML = `<div class="msg err">Please select a confidence level first.</div>`;
+    return;
+  }
+  const ans = collectStage1(q);
+  STATE._q.firstAnswer = ans;
+  STATE._q.finalAnswer = ans;
+  STATE._q.attemptsCount = 1;
+
+  let correct;
+  if(q.type==='mcq'){
+    if(!ans.mcq){ document.getElementById('s1msg').innerHTML = `<div class="msg err">Please choose an option.</div>`; return; }
+    correct = gradeMcq(q, ans.mcq);
+    if(!correct) STATE._q.misconceptionCode = q.misconceptions[ans.mcq] || null;
+    document.querySelectorAll('#mcqOpts .option-row').forEach(el=>{
+      if(el.dataset.k===q.correct) el.classList.add('correct');
+      else if(el.dataset.k===ans.mcq) el.classList.add('incorrect');
+    });
+  } else {
+    correct = q.parts.every(p=> p.type==='numeric' ? gradeNumeric(p, ans[p.id]) : (ans[p.id] && ans[p.id].trim().length>3));
+  }
+
+  logAttempt(q, 1, correct);
+  setTimeout(()=>{
+    if(correct){ renderExplainStage(q, ans, true); }
+    else { renderHintStage(q, 1); }
+  }, 500);
+}
+
+/* STAGE 2/3: hints (conceptual then procedural) */
+function renderHintStage(q, level){
+  STATE._q.hintLevel = level;
+  const qs = moduleQuestions(STATE.currentModule);
+  const hintText = q.hints ? q.hints[level-1] : null;
+  const stepsRef = (level===3 && q.steps) ? `<div class="hint-box"><div class="hint-label">Break it into steps</div>
+      <ol style="margin:4px 0 0 18px;padding:0;">${q.steps.map(s=>`<li>${s.label}</li>`).join('')}</ol></div>` : '';
+  let reattemptBody = '';
+  if(q.type==='mcq'){
+    reattemptBody = `<div id="mcqOpts2">${q.options.map(o=>`<div class="option-row" data-k="${o.k}" onclick="selectMcq2('${o.k}')">
+      <div class="option-key">${o.k}</div><div>${o.t}</div></div>`).join('')}</div>`;
+  } else {
+    reattemptBody = q.parts.map(p=>{
+      if(p.type==='numeric') return `<div class="step-box"><label>${p.label}</label><input type="number" step="any" id="ans2_${p.id}"></div>`;
+      return `<div class="step-box"><label>${p.label}</label><textarea id="ans2_${p.id}"></textarea></div>`;
+    }).join('');
+  }
+  const stageLabel = level===1?"Stage 2 · Conceptual hint":"Stage 3 · Procedural scaffold";
+  app.innerHTML = `
+    ${progHeader(q, qs)}
+    <div class="card">
+      <div class="eyebrow">${stageLabel}</div>
+      <div class="stem" style="opacity:.7">${q.stem}</div>
+      ${q.graphic||''}
+      ${hintText? `<div class="hint-box"><div class="hint-label">Hint ${level}</div>${hintText}</div>`:''}
+      ${stepsRef}
+      ${reattemptBody}
+      <div id="hintMsg"></div>
+      <div class="footer-actions">
+        <span class="small">Attempt ${level+1}</span>
+        <button class="primary" onclick="submitHintStage(${JSON.stringify(q.id)}, ${level})">Check again ⟶</button>
+      </div>
+    </div>`;
+}
+function selectMcq2(k){
+  document.querySelectorAll('#mcqOpts2 .option-row').forEach(el=>el.classList.toggle('selected', el.dataset.k===k));
+  STATE._q._mcqSelected2 = k;
+}
+function submitHintStage(qid, level){
+  const q = QUESTION_BANK.find(x=>x.id===qid);
+  STATE._q.attemptsCount++;
+  STATE._q.changedAnswer = true;
+  let correct;
+  let ans;
+  if(q.type==='mcq'){
+    ans = STATE._q._mcqSelected2;
+    if(!ans){ document.getElementById('hintMsg').innerHTML=`<div class="msg err">Please choose an option.</div>`; return; }
+    correct = gradeMcq(q, ans);
+    if(!correct) STATE._q.misconceptionCode = q.misconceptions[ans] || STATE._q.misconceptionCode;
+    document.querySelectorAll('#mcqOpts2 .option-row').forEach(el=>{
+      if(el.dataset.k===q.correct) el.classList.add('correct');
+      else if(el.dataset.k===ans) el.classList.add('incorrect');
+    });
+  } else {
+    ans = {};
+    q.parts.forEach(p=>{ const el = document.getElementById('ans2_'+p.id); ans[p.id]= el?el.value:''; });
+    correct = q.parts.every(p=> p.type==='numeric' ? gradeNumeric(p, ans[p.id]) : (ans[p.id] && ans[p.id].trim().length>3));
+  }
+  STATE._q.finalAnswer = ans;
+  logAttempt(q, level+1, correct);
+  setTimeout(()=>{
+    if(correct){ renderExplainStage(q, ans, false, level); }
+    else if(level < 3){ renderHintStage(q, level+1); }
+    else { renderWorkedStage(q); }
+  }, 500);
+}
+
+/* STAGE 4: worked support (only after two genuine attempts / after hint 3) */
+function renderWorkedStage(q){
+  const qs = moduleQuestions(STATE.currentModule);
+  app.innerHTML = `
+    ${progHeader(q, qs)}
+    <div class="card">
+      <div class="eyebrow">Stage 4 · Worked support</div>
+      <div class="stem" style="opacity:.7">${q.stem}</div>
+      <div class="worked">
+        <b>Formula:</b> ${q.worked.formula}<br>
+        <b>Substitution:</b> ${q.worked.sub}<br>
+        <b>Answer:</b> ${q.worked.ans}
+      </div>
+      ${renderReflection(q)}
+    </div>`;
+}
+
+/* Correct-answer explain stage (asks student to explain reasoning, then reflection/confidence-out) */
+function renderExplainStage(q, ans, wasFirstTry, hintLevelUsed){
+  const qs = moduleQuestions(STATE.currentModule);
+  app.innerHTML = `
+    ${progHeader(q, qs)}
+    <div class="card">
+      <div class="eyebrow">Correct${wasFirstTry?' — first attempt!':''}</div>
+      <div class="stem" style="opacity:.7">${q.stem}</div>
+      <div class="worked">
+        <b>Formula:</b> ${q.worked.formula}<br>
+        <b>Substitution:</b> ${q.worked.sub}<br>
+        <b>Answer:</b> ${q.worked.ans}
+      </div>
+      <div class="step-box">
+        <label>In one sentence, explain your reasoning (this helps your teacher see your thinking):</label>
+        <textarea id="explainBox" placeholder="I got this because..."></textarea>
+      </div>
+      <div class="footer-actions">
+        <button class="primary" onclick="finishQuestion(${JSON.stringify(q.id)})">Continue ⟶</button>
+      </div>
+    </div>`;
+}
+
+/* Reflection (for questions that needed full worked support) */
+function renderReflection(q){
+  return `
+    <div class="step-box">
+      <label>What mistake were you most likely making? (select one)</label>
+      <div id="reflectOpts">
+        ${REFLECT_OPTIONS.map((r,i)=>`<div class="reflect-opt" data-i="${i}" onclick="selectReflect(${i})">${r}</div>`).join('')}
+      </div>
+    </div>
+    <div class="footer-actions">
+      <button class="primary" onclick="finishQuestion(${JSON.stringify(q.id)})">Continue ⟶</button>
+    </div>`;
+}
+function selectReflect(i){
+  STATE._q.reflection = REFLECT_OPTIONS[i];
+  document.querySelectorAll('#reflectOpts .reflect-opt').forEach((el,idx)=>el.classList.toggle('selected', idx===i));
+}
+
+function finishQuestion(qid){
+  const q = QUESTION_BANK.find(x=>x.id===qid);
+  const explainEl = document.getElementById('explainBox');
+  if(explainEl) STATE._q.explanation = explainEl.value;
+
+  // mastery scoring per doc section 10
+  let points = 0;
+  if(STATE._q.attemptsCount===1) points = 4;
+  else if(STATE._q.hintLevel===1) points = 3;
+  else if(STATE._q.hintLevel===2) points = 2;
+  else if(STATE._q.hintLevel===3 && STATE._q.attemptsCount<=4) points = 1;
+  else points = STATE._q.attemptsCount<=1?4:0;
+  // if reached worked stage without ever getting correct, points = 0 already handled by reflection path
+  if(document.getElementById('reflectOpts')) points = 0;
+
+  const prog = STATE.moduleProgress[STATE.currentModule];
+  if(!prog.done.includes(qid)){
+    prog.done.push(qid); prog.doneCount++; prog.points += points;
+  }
+
+  postToBackend({
+    type:"attempt_complete", student:STATE.student, sessionId:STATE.sessionId,
+    questionId:qid, module:q.module, points, misconceptionCode:STATE._q.misconceptionCode,
+    confidence:STATE._q.confidence, attempts:STATE._q.attemptsCount, hintLevel:STATE._q.hintLevel,
+    reflection:STATE._q.reflection||null, explanation:STATE._q.explanation||null,
+    totalTimeMs: Date.now()-STATE._q.attemptStartTime, timestamp:new Date().toISOString()
+  });
+
+  STATE.currentQIdx++;
+  render();
+}
+
+/* Fine-grained per-stage logging to Attempts sheet */
+function logAttempt(q, stageNum, correct){
+  postToBackend({
+    type:"attempt_stage", student:STATE.student, sessionId:STATE.sessionId,
+    questionId:q.id, module:q.module, stage:stageNum, correct, confidence:STATE._q.confidence,
+    misconceptionCode:STATE._q.misconceptionCode, timestamp:new Date().toISOString()
+  });
+}
+
+/* =========================================================================
+   BACKEND (Google Apps Script)
+   ========================================================================= */
+function postToBackend(payload){
+  if(!CONFIG.APPS_SCRIPT_URL || CONFIG.APPS_SCRIPT_URL.indexOf('PASTE_YOUR')===0){
+    console.warn('Apps Script URL not configured — attempt not saved.', payload);
+    STATE.attemptLog.push(payload);
+    return;
+  }
+  fetch(CONFIG.APPS_SCRIPT_URL, {
+    method:'POST',
+    mode:'no-cors', // Apps Script web apps commonly require no-cors from simple POST
+    headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(payload)
+  }).catch(err=>{ console.error('Save failed, buffering locally.', err); STATE.attemptLog.push(payload); });
+}
+
+/* Init */
+render();
+</script>
+</body>
+</html>
